@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mockup 3D &amp; 2D Standing Pouch Ziplock Cookies (7 × 16 g = 112 g)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #cfd6de 0%, #9fa9b5 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #canvas-container {
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+    .pouch-sheen-2d {
+      background:
+        linear-gradient(90deg, rgba(15,23,42,0.16) 0%, rgba(255,255,255,0.15) 12%, rgba(255,255,255,0.0) 32%, rgba(255,255,255,0.0) 68%, rgba(255,255,255,0.13) 88%, rgba(15,23,42,0.18) 100%),
+        linear-gradient(180deg, rgba(15,23,42,0.08) 0%, transparent 18%, transparent 86%, rgba(15,23,42,0.16) 100%);
+    }
+    .pouch-shape-2d {
+      border-radius: 10px 10px 26px 26px / 10px 10px 18px 18px;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white/90 backdrop-blur-md border-b border-slate-900/10 shadow-sm">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-amber-800 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+        2D/3D
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+          Mockup Standing Pouch Ziplock — Cookies
+        </h1>
+        <div class="flex flex-wrap items-center gap-1 mt-1">
+          <button id="tab-btn-3d" type="button" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-800 text-white transition">
+            1. Mockup 3D
+          </button>
+          <button id="tab-btn-2d" type="button" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            2. Mockup 2D
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="hidden md:inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+        7 Cookies &times; 16 g = 112 g &bull; 14&times;22&times;8 cm
+      </span>
+      <span id="status-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+        Tertutup
+      </span>
+      <button id="btn-edit-design" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-800 hover:bg-amber-900 text-white shadow-sm transition">
+        Edit Desain
+      </button>
+      <button id="btn-info" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        Spek Kemasan
+      </button>
+    </div>
+  </header>
+
+  <!-- TAB 1: 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Design Customizer Drawer -->
+  <aside id="design-drawer" class="fixed top-16 right-3 bottom-20 z-30 w-80 max-w-[92vw] bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200 p-4 overflow-y-auto hidden">
+    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Kustomisasi Standing Pouch</h2>
+        <p class="text-[11px] text-slate-500">Otomatis sinkron ke tampilan 3D &amp; 2D</p>
+      </div>
+      <button id="btn-close-drawer" type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">
+        &times;
+      </button>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1.5">Warna Dasar Pouch</label>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="input-base-color" type="color" value="#e9dfc9" class="w-9 h-8 rounded cursor-pointer border border-slate-300" />
+          <button type="button" data-color="#e9dfc9" class="preset-color px-2.5 py-1.5 rounded-lg bg-[#e9dfc9] border border-amber-300 text-[11px] font-medium text-amber-950">Kraft</button>
+          <button type="button" data-color="#4e7445" class="preset-color px-2.5 py-1.5 rounded-lg bg-[#4e7445] border border-emerald-800 text-[11px] font-medium text-white">Kelor</button>
+          <button type="button" data-color="#4a2e22" class="preset-color px-2.5 py-1.5 rounded-lg bg-[#4a2e22] border border-stone-800 text-[11px] font-medium text-white">Kakao</button>
+          <button type="button" data-color="#f5f5f4" class="preset-color px-2.5 py-1.5 rounded-lg bg-stone-100 border border-slate-300 text-[11px] font-medium text-slate-800">Putih</button>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 cursor-pointer py-0.5">
+        <input id="chk-guides" type="checkbox" checked class="rounded text-amber-800 focus:ring-amber-700" />
+        <span class="font-medium text-slate-700">Tampilkan panduan sisi &amp; ukuran</span>
+      </label>
+
+      <label class="flex items-center gap-2 cursor-pointer py-0.5">
+        <input id="chk-inner" type="checkbox" checked class="rounded text-amber-800 focus:ring-amber-700" />
+        <span class="font-medium text-slate-700">Tampilkan 7 cookies di dalam (16 g/pcs)</span>
+      </label>
+
+      <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 space-y-1">
+        <div class="font-bold">Rekomendasi Ukuran (Isi 7 &times; 16 g = 112 g):</div>
+        <div>&bull; <b>Dimensi Pouch:</b> 14 &times; 22 &times; 8 cm</div>
+        <div>&bull; <b>Desain Depan &amp; Belakang:</b> 1400 &times; 2200 px (7:11)</div>
+        <div>&bull; <b>Area Header + Ziplock:</b> &plusmn;4 cm dari atas</div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 space-y-2.5">
+        <div class="font-semibold text-slate-800">Unggah Desain Anda (PNG / JPG)</div>
+        <div>
+          <label class="block text-slate-600 mb-1">1. Sisi Depan <span class="text-amber-800 font-medium">(1400 &times; 2200 px)</span></label>
+          <input id="upload-front" type="file" accept="image/*" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-50 file:text-amber-900 hover:file:bg-amber-100" />
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1">2. Sisi Belakang / BPOM <span class="text-amber-800 font-medium">(1400 &times; 2200 px)</span></label>
+          <input id="upload-back" type="file" accept="image/*" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-50 file:text-amber-900 hover:file:bg-amber-100" />
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+        <button id="btn-download-3d-drawer" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold transition shadow-sm">
+          Unduh Mockup 3D (PNG)
+        </button>
+        <button id="btn-record-3d-drawer" type="button" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold transition shadow-sm">
+          Rekam Video 3D
+        </button>
+        <button id="btn-download-2d" type="button" class="w-full py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white font-semibold transition shadow-sm">
+          Unduh Mockup 2D (PNG)
+        </button>
+        <button id="btn-reset-plain" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
+          Reset ke Polos
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TAB 2: Realistic 2D Standing Pouch Mockup -->
+  <section id="tab-view-2d" class="fixed inset-0 top-16 z-10 overflow-y-auto bg-gradient-to-b from-slate-300/70 to-slate-400/55 p-4 sm:p-6 hidden">
+    <div class="max-w-5xl mx-auto space-y-5 pb-14">
+      <div class="bg-white/95 backdrop-blur rounded-2xl p-5 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Mockup 2D Standing Pouch Ziplock (14 &times; 22 cm)</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Tampak datar depan &amp; belakang dengan detail <i>tear notch</i>, jalur ziplock, dan lipatan dasar (<i>bottom gusset</i>).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="chk-2d-guides" type="checkbox" class="rounded text-amber-800" />
+              Garis Panduan Ziplock
+            </label>
+            <button id="btn-export-2d-tab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-800 hover:bg-amber-900 text-white shadow-sm transition">
+              Unduh PNG 2D
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-gradient-to-b from-slate-300/60 to-slate-400/45 border border-slate-300 rounded-2xl p-6 sm:p-8">
+          <!-- Front 2D -->
+          <div class="flex flex-col items-center">
+            <div class="text-xs font-bold text-slate-800 mb-3 tracking-wide uppercase">Sisi Depan (14 &times; 22 cm)</div>
+            <div class="relative w-full max-w-[290px] aspect-[14/22] pouch-shape-2d overflow-hidden bg-[#e9dfc9] border border-slate-500/40 drop-shadow-[0_18px_22px_rgba(15,23,42,0.24)]" id="preview-2d-front-wrap">
+              <img id="preview-2d-front-img" alt="Desain Depan 2D" class="absolute inset-0 w-full h-full object-fill hidden" />
+              <div id="preview-2d-front-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                <div class="text-sm font-bold text-amber-950">DEPAN</div>
+                <div class="text-[11px] text-amber-900/80 mt-0.5">14 &times; 22 cm (112 g)</div>
+                <div class="text-[10px] text-amber-900/70 mt-1">1400 &times; 2200 px</div>
+                <div class="mt-3 px-2.5 py-1 rounded-full bg-white/65 text-[10px] font-semibold text-amber-950">Klik "Edit Desain" untuk unggah</div>
+              </div>
+              <!-- Subtle tear notches left & right -->
+              <div class="absolute top-[11%] -left-1 w-2.5 h-1.5 bg-slate-500/60 rounded-r-full pointer-events-none z-10"></div>
+              <div class="absolute top-[11%] -right-1 w-2.5 h-1.5 bg-slate-500/60 rounded-l-full pointer-events-none z-10"></div>
+              <!-- Subtle ziplock track line -->
+              <div class="absolute top-[16.5%] left-0 right-0 h-[5px] border-y border-slate-900/20 bg-white/15 pointer-events-none z-10"></div>
+              <!-- Subtle bottom gusset fold -->
+              <div class="absolute bottom-[5%] left-[6%] right-[6%] h-4 border-t border-slate-900/15 rounded-t-[100%] pointer-events-none z-10"></div>
+              <div class="pouch-sheen-2d absolute inset-0 pointer-events-none z-10"></div>
+              <!-- Optional guide overlay -->
+              <div class="guide-2d-overlay hidden absolute inset-0 pointer-events-none z-20 text-[8px] font-bold">
+                <div class="absolute top-0 left-0 right-0 h-[11%] border-b border-dashed border-red-500 bg-red-500/10 flex items-center justify-center text-red-700">HEADER SEAL &amp; TEAR NOTCH</div>
+                <div class="absolute top-[16.5%] left-0 right-0 h-[4%] border-y border-dashed border-sky-600 bg-sky-500/10 flex items-center justify-center text-sky-900">JALUR ZIPLOCK</div>
+                <div class="absolute bottom-0 left-0 right-0 h-[10%] border-t border-dashed border-amber-700 bg-amber-500/10 flex items-center justify-center text-amber-950">LIPATAN BOTTOM GUSSET</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Back 2D -->
+          <div class="flex flex-col items-center">
+            <div class="text-xs font-bold text-slate-800 mb-3 tracking-wide uppercase">Sisi Belakang / Label (14 &times; 22 cm)</div>
+            <div class="relative w-full max-w-[290px] aspect-[14/22] pouch-shape-2d overflow-hidden bg-[#e9dfc9] border border-slate-500/40 drop-shadow-[0_18px_22px_rgba(15,23,42,0.24)]" id="preview-2d-back-wrap">
+              <img id="preview-2d-back-img" alt="Desain Belakang 2D" class="absolute inset-0 w-full h-full object-fill hidden" />
+              <div id="preview-2d-back-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                <div class="text-sm font-bold text-amber-950">BELAKANG</div>
+                <div class="text-[11px] text-amber-900/80 mt-0.5">14 &times; 22 cm (112 g)</div>
+                <div class="text-[10px] text-amber-900/70 mt-1">1400 &times; 2200 px</div>
+                <div class="mt-3 px-2.5 py-1 rounded-full bg-white/65 text-[10px] font-semibold text-amber-950">Klik "Edit Desain" untuk unggah</div>
+              </div>
+              <div class="absolute top-[11%] -left-1 w-2.5 h-1.5 bg-slate-500/60 rounded-r-full pointer-events-none z-10"></div>
+              <div class="absolute top-[11%] -right-1 w-2.5 h-1.5 bg-slate-500/60 rounded-l-full pointer-events-none z-10"></div>
+              <div class="absolute top-[16.5%] left-0 right-0 h-[5px] border-y border-slate-900/20 bg-white/15 pointer-events-none z-10"></div>
+              <div class="absolute bottom-[5%] left-[6%] right-[6%] h-4 border-t border-slate-900/15 rounded-t-[100%] pointer-events-none z-10"></div>
+              <div class="pouch-sheen-2d absolute inset-0 pointer-events-none z-10"></div>
+              <div class="guide-2d-overlay hidden absolute inset-0 pointer-events-none z-20 text-[8px] font-bold">
+                <div class="absolute top-0 left-0 right-0 h-[11%] border-b border-dashed border-red-500 bg-red-500/10 flex items-center justify-center text-red-700">HEADER SEAL &amp; TEAR NOTCH</div>
+                <div class="absolute top-[16.5%] left-0 right-0 h-[4%] border-y border-dashed border-sky-600 bg-sky-500/10 flex items-center justify-center text-sky-900">JALUR ZIPLOCK</div>
+                <div class="absolute bottom-0 left-0 right-0 h-[10%] border-t border-dashed border-amber-700 bg-amber-500/10 flex items-center justify-center text-amber-950">LIPATAN BOTTOM GUSSET</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="click-hint" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-10 pointer-events-none px-3 py-1 rounded-full bg-slate-900/70 text-white text-[11px] font-medium backdrop-blur-sm">
+    Klik langsung standing pouch untuk melihat 7 cookies di dalamnya (7 &times; 16 g = 112 g)
+  </div>
+
+  <!-- Bottom 3D Controls -->
+  <div id="bottom-controls" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 w-[95vw] max-w-4xl bg-white/90 backdrop-blur-md rounded-2xl shadow-lg border border-slate-900/10 px-3 py-2 flex flex-wrap items-center justify-center gap-2">
+    <button id="btn-toggle-open" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-800 hover:bg-amber-900 text-white shadow-sm transition flex items-center gap-1.5">
+      <span id="toggle-icon">&#9723;</span>
+      <span id="toggle-text">Bedah Isi (7 Cookies)</span>
+    </button>
+    <div class="flex items-center gap-2 px-2 py-1 rounded-xl bg-slate-100 border border-slate-200">
+      <span class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Cutaway</span>
+      <input id="slider-cutaway" type="range" min="0" max="100" value="0" class="w-20 sm:w-28 accent-amber-800 cursor-pointer" />
+    </div>
+    <button id="btn-front" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 hover:bg-amber-100 text-amber-950 transition">Depan</button>
+    <button id="btn-back" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 hover:bg-amber-100 text-amber-950 transition">Belakang</button>
+    <button id="btn-side" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 hover:bg-amber-100 text-amber-950 transition">Samping</button>
+    <button id="btn-autorotate" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Putar</button>
+    <button id="btn-download-3d" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">Unduh 3D (PNG)</button>
+    <button id="btn-record-3d" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition flex items-center gap-1.5">
+      <span id="record-dot" class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span>
+      <span id="record-label">Rekam 3D</span>
+    </button>
+  </div>
+
+  <!-- Editable Spec Modal -->
+  <div id="spec-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Spesifikasi Standing Pouch Cookies</h2>
+          <p class="text-[11px] text-slate-500">Perubahan tersimpan otomatis di browser Anda.</p>
+        </div>
+        <button id="btn-close-spec" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-amber-900 mb-1">Dimensi &amp; Kapasitas Isi</label>
+          <textarea id="spec-dim" rows="2" class="w-full rounded-lg border border-amber-200 bg-white p-2 text-xs text-slate-800"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-800 mb-1">Struktur Bahan (Multilapis + Ziplock)</label>
+          <textarea id="spec-mat" rows="2" class="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-emerald-900 mb-1">Produk Cookies</label>
+          <textarea id="spec-prod" rows="2" class="w-full rounded-lg border border-emerald-200 bg-white p-2 text-xs text-slate-800"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <button id="btn-reset-spec" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Reset Default</button>
+        <div class="flex items-center gap-2">
+          <span id="spec-saved-msg" class="text-xs font-semibold text-emerald-700 hidden">Tersimpan!</span>
+          <button id="btn-save-spec" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-800 hover:bg-amber-900 text-white">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="export-2d-canvas" width="2600" height="2300" class="hidden"></canvas>
+
+  <script>
+    (function () {
+      const container = document.getElementById('canvas-container');
+      const statusBadge = document.getElementById('status-badge');
+      const btnToggle = document.getElementById('btn-toggle-open');
+      const toggleIcon = document.getElementById('toggle-icon');
+      const toggleText = document.getElementById('toggle-text');
+      const sliderCutaway = document.getElementById('slider-cutaway');
+      const btnFront = document.getElementById('btn-front');
+      const btnBack = document.getElementById('btn-back');
+      const btnSide = document.getElementById('btn-side');
+      const btnAutoRotate = document.getElementById('btn-autorotate');
+      const btnEditDesign = document.getElementById('btn-edit-design');
+      const designDrawer = document.getElementById('design-drawer');
+      const btnCloseDrawer = document.getElementById('btn-close-drawer');
+      const btnInfo = document.getElementById('btn-info');
+      const specModal = document.getElementById('spec-modal');
+      const btnCloseSpec = document.getElementById('btn-close-spec');
+      const bottomControls = document.getElementById('bottom-controls');
+      const clickHint = document.getElementById('click-hint');
+
+      const inputBaseColor = document.getElementById('input-base-color');
+      const chkGuides = document.getElementById('chk-guides');
+      const chkInner = document.getElementById('chk-inner');
+      const chk2dGuides = document.getElementById('chk-2d-guides');
+
+      const tabBtn3d = document.getElementById('tab-btn-3d');
+      const tabBtn2d = document.getElementById('tab-btn-2d');
+      const tabView2d = document.getElementById('tab-view-2d');
+
+      // Shared State
+      let baseColorHex = '#e9dfc9';
+      let showGuides = true;
+      let showInner = true;
+      const uploadedImages = { front: null, back: null };
+
+      // ── THREE.JS SCENE ──
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Calibrated matte studio lighting (true colors, zero blowout on mobile OLED)
+      scene.add(new THREE.AmbientLight(0xffffff, 0.48));
+      const keyLight = new THREE.DirectionalLight(0xfffdf8, 0.42);
+      keyLight.position.set(4, 5, 5);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe5ece7, 0.24);
+      fillLight.position.set(-5, 2, -4);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.12);
+      rimLight.position.set(0, -2, 3);
+      scene.add(rimLight);
+
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(7, 48),
+        new THREE.ShadowMaterial({ opacity: 0.26 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.32;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const productGroup = new THREE.Group();
+      productGroup.position.y = 0.18;
+      scene.add(productGroup);
+
+      // Procedural texture for Front & Back (EXACT 14×22 cm ratio -> 700×1100 px)
+      function makePanelTexture(label, customImg) {
+        const c = document.createElement('canvas');
+        c.width = 700;
+        c.height = 1100;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = baseColorHex;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        if (customImg) {
+          ctx.drawImage(customImg, 0, 0, c.width, c.height);
+        } else if (showGuides) {
+          ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([12, 10]);
+          ctx.strokeRect(28, 28, c.width - 56, c.height - 56);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.88)';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 46px Inter, sans-serif';
+          ctx.fillText(label, c.width / 2, c.height / 2 - 40);
+          ctx.font = '600 28px Inter, sans-serif';
+          ctx.fillText('14 × 22 × 8 cm', c.width / 2, c.height / 2 + 8);
+          ctx.font = '500 22px Inter, sans-serif';
+          ctx.fillText('Isi 7 Cookies × 16 g = 112 g', c.width / 2, c.height / 2 + 46);
+          ctx.font = '500 20px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.68)';
+          ctx.fillText('1400 × 2200 px (7:11)', c.width / 2, c.height / 2 + 80);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      function createMetallizedTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 512, 512);
+        g.addColorStop(0, '#cbd5e1');
+        g.addColorStop(0.3, '#f1f5f9');
+        g.addColorStop(0.58, '#94a3b8');
+        g.addColorStop(0.85, '#e2e8f0');
+        g.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
+        return new THREE.CanvasTexture(c);
+      }
+
+      const metalTex = createMetallizedTexture();
+      const innerFoilMat = new THREE.MeshPhongMaterial({
+        map: metalTex,
+        color: 0xe2e8f0,
+        specular: 0xffffff,
+        shininess: 80,
+        side: THREE.BackSide
+      });
+
+      // ── STANDING POUCH ZIPLOCK GEOMETRY (Pacdora Doypack Lens Profile, 14 × 22 × 8 cm) ──
+      const pouchW = 1.90;
+      const pouchH = 2.98;
+      const maxGussetHalfD = 0.54; // Total bottom depth ~1.08 (≈ 8 cm)
+      const flangeRatio = 0.08;   // Flat heat-seal wing on each side (innerSpan = 0.92 aligns EXACTLY on segX=100 columns!)
+      const bottomTaper = 0.91;   // Slightly narrower at bottom gusset like real doypack
+      const sealHalfThick = 0.0055; // Prevents Z-fighting on flat wings & gives realistic thin laminate edge
+      const segX = 100;           // 50 segments per half -> column 4 & 96 hit nxAbs = 0.92 EXACTLY
+      const segY = 80;
+
+      const pouchGroup = new THREE.Group();
+      productGroup.add(pouchGroup);
+
+      // Shared exact profile functions so front shell, back shell, perimeter rim, and bottom gusset align 1:1
+      function getHalfWidthAtY(ty) {
+        const clamped = Math.min(1, Math.max(0, ty));
+        const wFactor = bottomTaper + (1 - bottomTaper) * Math.pow(clamped, 0.72);
+        return (pouchW / 2) * wFactor;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function getDepthZ(nxAbs, ty) {
+        // nxAbs: 0 (center) .. 1 (outer edge)
+        const innerSpan = 1 - flangeRatio; // 0..0.92 is the pillowed pocket, 0.92..1.0 is flat fused wing
+        if (nxAbs >= innerSpan) return sealHalfThick;
+
+        // Smooth lens/eye cross-section (matches Pacdora bottom view) with soft crease easing
+        const u = nxAbs / innerSpan; // 0..1
+        const lens = Math.pow(Math.max(0, 1 - u * u), 0.76);
+
+        let depthFactor;
+        if (ty >= 0.875) {
+          // Flat sealed top header above ziplock
+          depthFactor = 0.0;
+        } else if (ty >= 0.825) {
+          // Smooth ziplock ridge transition
+          const t = smoothstep(0.875, 0.825, ty);
+          depthFactor = t * 0.046;
+        } else if (ty >= 0.755) {
+          // Smooth transition from ziplock down into filled belly
+          const t = smoothstep(0.825, 0.755, ty);
+          depthFactor = 0.046 + t * 0.144;
+        } else {
+          // Gradual standing pouch expansion down to bottom gusset
+          const t = (0.755 - ty) / 0.755;
+          depthFactor = 0.19 + Math.pow(t, 0.88) * 0.81;
+        }
+        return sealHalfThick + maxGussetHalfD * depthFactor * lens;
+      }
+
+      function buildStandingShell() {
+        const geom = new THREE.PlaneGeometry(pouchW, pouchH, segX, segY);
+        const pos = geom.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const origX = pos.getX(i);
+          const origY = pos.getY(i);
+          const sxSign = origX < 0 ? -1 : 1;
+          const nxAbs = Math.abs(origX / (pouchW / 2)); // 0..1
+          const ty = (origY + pouchH / 2) / pouchH;     // 0 (bottom) .. 1 (top)
+
+          // Apply subtle bottom taper while keeping UV 0..1 edge-to-edge
+          const halfW = getHalfWidthAtY(ty);
+          const x = sxSign * nxAbs * halfW;
+          const z = getDepthZ(nxAbs, ty);
+
+          pos.setXYZ(i, x, origY, z);
+        }
+        geom.computeVertexNormals();
+        return geom;
+      }
+
+      const outerFrontMat = new THREE.MeshPhongMaterial({
+        map: makePanelTexture('DEPAN', null),
+        shininess: 22,
+        specular: 0x334155,
+        side: THREE.FrontSide,
+        transparent: true,
+        opacity: 1
+      });
+      const innerFrontFoilMat = innerFoilMat.clone();
+      innerFrontFoilMat.transparent = true;
+      innerFrontFoilMat.opacity = 1;
+
+      const outerBackMat = new THREE.MeshPhongMaterial({
+        map: makePanelTexture('BELAKANG', null),
+        shininess: 22,
+        specular: 0x334155,
+        side: THREE.FrontSide
+      });
+
+      const frontShellGroup = new THREE.Group();
+      const shellGeomFront = buildStandingShell();
+      const shellFrontOuter = new THREE.Mesh(shellGeomFront, outerFrontMat);
+      shellFrontOuter.castShadow = true;
+      shellFrontOuter.receiveShadow = true;
+      const shellFrontInner = new THREE.Mesh(shellGeomFront, innerFrontFoilMat);
+      frontShellGroup.add(shellFrontOuter, shellFrontInner);
+      pouchGroup.add(frontShellGroup);
+
+      const shellBackGroup = new THREE.Group();
+      const shellGeomBack = buildStandingShell();
+      const shellBackOuter = new THREE.Mesh(shellGeomBack, outerBackMat);
+      shellBackOuter.castShadow = true;
+      shellBackOuter.receiveShadow = true;
+      const shellBackInner = new THREE.Mesh(shellGeomBack, innerFoilMat);
+      shellBackGroup.add(shellBackOuter, shellBackInner);
+      shellBackGroup.rotation.y = Math.PI;
+      pouchGroup.add(shellBackGroup);
+
+      // Subtle flat heat-seal rim material (syncs to baseColorHex)
+      const sealColorMat = new THREE.MeshPhongMaterial({
+        color: 0xd6ccb6,
+        shininess: 16,
+        specular: 0x334155,
+        side: THREE.DoubleSide
+      });
+
+      // Clean thin closed perimeter edge strips (left, right, top) sealing +sealHalfThick to -sealHalfThick
+      function buildSideEdgeStrip(sideSign) {
+        const g = new THREE.PlaneGeometry(sealHalfThick * 2, pouchH, 1, segY);
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const origZ = p.getX(i); // maps width to Z thickness
+          const origY = p.getY(i);
+          const ty = (origY + pouchH / 2) / pouchH;
+          const x = sideSign * getHalfWidthAtY(ty);
+          p.setXYZ(i, x, origY, origZ);
+        }
+        g.computeVertexNormals();
+        return new THREE.Mesh(g, sealColorMat);
+      }
+      const leftEdgeRim = buildSideEdgeStrip(-1);
+      const rightEdgeRim = buildSideEdgeStrip(1);
+      const topEdgeRim = new THREE.Mesh(
+        new THREE.PlaneGeometry(getHalfWidthAtY(1) * 2, sealHalfThick * 2),
+        sealColorMat
+      );
+      topEdgeRim.rotation.x = -Math.PI / 2;
+      topEdgeRim.position.set(0, pouchH / 2, 0);
+      pouchGroup.add(leftEdgeRim, rightEdgeRim, topEdgeRim);
+
+      // Exact lens/eye-shaped bottom gusset cap matching segX = 100 1:1
+      function buildBottomGussetCap() {
+        const shape = new THREE.Shape();
+        const halfW0 = getHalfWidthAtY(0);
+        const samples = segX;
+        // Front curve: left to right
+        for (let i = 0; i <= samples; i++) {
+          const u = -1 + (2 * i) / samples;
+          const x = u * halfW0;
+          const z = getDepthZ(Math.abs(u), 0);
+          if (i === 0) shape.moveTo(x, z);
+          else shape.lineTo(x, z);
+        }
+        // Back curve: right to left
+        for (let i = samples; i >= 0; i--) {
+          const u = -1 + (2 * i) / samples;
+          const x = u * halfW0;
+          const z = -getDepthZ(Math.abs(u), 0);
+          shape.lineTo(x, z);
+        }
+        shape.closePath();
+
+        const geom = new THREE.ShapeGeometry(shape);
+        geom.rotateX(Math.PI / 2);
+        return geom;
+      }
+
+      const gussetBottomMat = new THREE.MeshPhongMaterial({
+        color: 0xe9dfc9,
+        shininess: 14,
+        specular: 0x1e293b,
+        side: THREE.DoubleSide
+      });
+      const bottomGusset = new THREE.Mesh(buildBottomGussetCap(), gussetBottomMat);
+      bottomGusset.position.y = -pouchH / 2;
+      bottomGusset.castShadow = true;
+      bottomGusset.receiveShadow = true;
+      pouchGroup.add(bottomGusset);
+
+      // Curved embossed ziplock band hugging the exact pouch lens surface (segX=100, flush edges)
+      const zipTy = 0.84;
+      const zipY = -pouchH / 2 + pouchH * zipTy;
+      const zipSpanW = getHalfWidthAtY(zipTy) * 2 * 0.996;
+      const zipMat = new THREE.MeshPhongMaterial({
+        color: 0xffffff,
+        shininess: 65,
+        specular: 0x94a3b8,
+        transparent: true,
+        opacity: 0.48,
+        side: THREE.FrontSide
+      });
+      const zipShadowMat = new THREE.MeshBasicMaterial({
+        color: 0x334155,
+        transparent: true,
+        opacity: 0.18,
+        side: THREE.FrontSide
+      });
+
+      function buildCurvedZipStrip(yCenter, stripH, tyRef, zOffset) {
+        const g = new THREE.PlaneGeometry(zipSpanW, stripH, segX, 1);
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i);
+          const nxAbs = Math.abs(x / (getHalfWidthAtY(tyRef)));
+          p.setZ(i, getDepthZ(nxAbs, tyRef) + zOffset);
+        }
+        g.computeVertexNormals();
+        const mesh = new THREE.Mesh(g, stripH < 0.014 ? zipShadowMat : zipMat);
+        mesh.position.y = yCenter;
+        return mesh;
+      }
+
+      function createZipLine(targetGroup) {
+        targetGroup.add(buildCurvedZipStrip(zipY + 0.019, 0.016, zipTy + 0.006, 0.003));
+        targetGroup.add(buildCurvedZipStrip(zipY,         0.009, zipTy,         0.002));
+        targetGroup.add(buildCurvedZipStrip(zipY - 0.019, 0.016, zipTy - 0.006, 0.003));
+      }
+      createZipLine(frontShellGroup);
+      createZipLine(shellBackGroup);
+
+      // Clean subtle tear-notch marks flush on left & right heat-seal edges (no chunky floating boxes)
+      const notchY = -pouchH / 2 + pouchH * 0.90;
+      const notchHalfW = getHalfWidthAtY(0.90);
+      const notchMat = new THREE.MeshBasicMaterial({
+        color: 0x475569,
+        transparent: true,
+        opacity: 0.52
+      });
+      const notchGeom = new THREE.BoxGeometry(0.026, 0.006, sealHalfThick * 2.15);
+      const notchL = new THREE.Mesh(notchGeom, notchMat);
+      notchL.position.set(-notchHalfW + 0.013, notchY, 0);
+      const notchR = new THREE.Mesh(notchGeom, notchMat);
+      notchR.position.set(notchHalfW - 0.013, notchY, 0);
+      pouchGroup.add(notchL, notchR);
+
+      // ── 7 INDIVIDUAL ROUND MORINGA (DAUN KELOR) COOKIES (16 g each -> 112 g total) ──
+      const cookiesGroup = new THREE.Group();
+      productGroup.add(cookiesGroup);
+
+      function createCookieTextures() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        // Natural baked moringa (daun kelor) green gradient with lightly toasted edge
+        const g = ctx.createRadialGradient(128, 128, 14, 128, 128, 128);
+        g.addColorStop(0, '#86ad5e');
+        g.addColorStop(0.66, '#678d43');
+        g.addColorStop(0.90, '#4f7031');
+        g.addColorStop(1, '#445e29');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
+
+        // Baked surface grain + moringa leaf flecks + subtle flour highlights
+        for (let i = 0; i < 220; i++) {
+          const x = (i * 53 + (i % 7) * 11) % 256;
+          const y = (i * 97 + (i % 5) * 13) % 256;
+          if (i % 5 === 0) {
+            // Darker dried moringa leaf fleck
+            ctx.fillStyle = i % 10 === 0 ? '#2b471b' : '#3a5c24';
+            ctx.beginPath();
+            ctx.ellipse(x, y, 4.5, 2.6, (i % 6) * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (i % 7 === 0) {
+            // Soft golden-green baked crumb highlight
+            ctx.fillStyle = 'rgba(214, 232, 176, 0.45)';
+            ctx.beginPath();
+            ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Natural porous baked cookie dimple
+            ctx.fillStyle = 'rgba(54, 78, 30, 0.24)';
+            ctx.beginPath();
+            ctx.arc(x, y, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      const cookieTopTex = createCookieTextures();
+      const cookieTopMat = new THREE.MeshPhongMaterial({ map: cookieTopTex, shininess: 8, specular: 0x1b2b12 });
+      const cookieEdgeMat = new THREE.MeshPhongMaterial({ color: 0x567435, shininess: 6, specular: 0x1b2b12 });
+
+      // Sized to sit comfortably inside the lens-shaped standing pouch with zero poking through walls
+      const cookieRadius = 0.30;
+      const cookieThick = 0.11;
+      const cookieGeom = new THREE.CylinderGeometry(cookieRadius, cookieRadius * 1.02, cookieThick, 32);
+
+      // 7 cookies neatly nested inside lower-middle belly (back row 3 + front row 4 = EXACTLY 7 cookies!)
+      const cookiePositions = [
+        // Back row (3 cookies nestled behind)
+        { x: -0.26, y: -1.04, z: -0.09, rx: 1.52, ry:  0.10, rz:  0.12 },
+        { x:  0.24, y: -1.02, z: -0.09, rx: 1.52, ry: -0.10, rz: -0.10 },
+        { x:  0.00, y: -0.50, z: -0.08, rx: 1.52, ry:  0.04, rz:  0.18 },
+        // Front row (4 cookies leaning slightly inside pouch curve)
+        { x: -0.22, y: -0.96, z:  0.07, rx: 1.50, ry: -0.08, rz: -0.12 },
+        { x:  0.22, y: -0.94, z:  0.07, rx: 1.50, ry:  0.08, rz:  0.14 },
+        { x: -0.16, y: -0.44, z:  0.06, rx: 1.50, ry:  0.05, rz: -0.16 },
+        { x:  0.20, y: -0.38, z:  0.05, rx: 1.50, ry: -0.06, rz:  0.12 }
+      ];
+
+      // Exploded showcase positions (clean grid showing all 7 distinct moringa cookies clearly!)
+      const cookieExploded = [
+        { x: 1.38, y:  0.86, z: 0.22, rx: 1.38, ry: 0, rz: -0.08 },
+        { x: 2.20, y:  0.86, z: 0.18, rx: 1.38, ry: 0, rz:  0.08 },
+        { x: 1.08, y:  0.05, z: 0.24, rx: 1.40, ry: 0, rz:  0.10 },
+        { x: 1.88, y:  0.05, z: 0.28, rx: 1.40, ry: 0, rz: -0.06 },
+        { x: 2.68, y:  0.05, z: 0.20, rx: 1.40, ry: 0, rz:  0.08 },
+        { x: 1.38, y: -0.78, z: 0.22, rx: 1.42, ry: 0, rz: -0.08 },
+        { x: 2.20, y: -0.78, z: 0.18, rx: 1.42, ry: 0, rz:  0.06 }
+      ];
+
+      const cookieMeshes = cookiePositions.map((p) => {
+        const m = new THREE.Mesh(cookieGeom, [cookieEdgeMat, cookieTopMat, cookieTopMat]);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.position.set(p.x, p.y, p.z);
+        m.rotation.set(p.rx, p.ry, p.rz);
+        cookiesGroup.add(m);
+        return m;
+      });
+
+      function refreshAllViews() {
+        outerFrontMat.map = makePanelTexture('DEPAN', uploadedImages.front);
+        outerBackMat.map = makePanelTexture('BELAKANG', uploadedImages.back);
+        outerFrontMat.needsUpdate = true;
+        outerBackMat.needsUpdate = true;
+        if (typeof sealColorMat !== 'undefined') {
+          sealColorMat.color.set(baseColorHex).multiplyScalar(0.94);
+        }
+        if (typeof gussetBottomMat !== 'undefined') {
+          gussetBottomMat.color.set(baseColorHex).multiplyScalar(0.97);
+        }
+
+        const fWrap = document.getElementById('preview-2d-front-wrap');
+        const fImg = document.getElementById('preview-2d-front-img');
+        const fPh = document.getElementById('preview-2d-front-placeholder');
+        fWrap.style.backgroundColor = baseColorHex;
+        if (uploadedImages.front) {
+          fImg.src = uploadedImages.front.src;
+          fImg.classList.remove('hidden');
+          fPh.classList.add('hidden');
+        } else {
+          fImg.classList.add('hidden');
+          fPh.classList.remove('hidden');
+        }
+
+        const bWrap = document.getElementById('preview-2d-back-wrap');
+        const bImg = document.getElementById('preview-2d-back-img');
+        const bPh = document.getElementById('preview-2d-back-placeholder');
+        bWrap.style.backgroundColor = baseColorHex;
+        if (uploadedImages.back) {
+          bImg.src = uploadedImages.back.src;
+          bImg.classList.remove('hidden');
+          bPh.classList.add('hidden');
+        } else {
+          bImg.classList.add('hidden');
+          bPh.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.guide-2d-overlay').forEach((el) => {
+          el.classList.toggle('hidden', !chk2dGuides.checked);
+        });
+        cookiesGroup.visible = showInner;
+      }
+
+      // ── EXPORT 2D PNG ──
+      function export2DPNG() {
+        const exp = document.getElementById('export-2d-canvas');
+        const ctx = exp.getContext('2d');
+        const W = exp.width;
+        const H = exp.height;
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#cfd6de');
+        bg.addColorStop(1, '#9fa9b5');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 42px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Mockup 2D Standing Pouch Ziplock — Cookies (14 × 22 cm | 7 × 16 g = 112 g)', W / 2, 78);
+
+        const pW = 1080;
+        const pH = 1697; // Exact 14:22 ratio
+        const y0 = 220;
+        const items = [
+          { x: 150, title: 'SISI DEPAN', img: uploadedImages.front },
+          { x: 1370, title: 'SISI BELAKANG', img: uploadedImages.back }
+        ];
+
+        items.forEach((it) => {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 30px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(it.title, it.x + pW / 2, y0 - 28);
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+          ctx.shadowBlur = 45;
+          ctx.shadowOffsetY = 24;
+          ctx.beginPath();
+          ctx.moveTo(it.x + 24, y0);
+          ctx.lineTo(it.x + pW - 24, y0);
+          ctx.quadraticCurveTo(it.x + pW, y0, it.x + pW, y0 + 24);
+          ctx.lineTo(it.x + pW, y0 + pH - 56);
+          ctx.quadraticCurveTo(it.x + pW, y0 + pH, it.x + pW - 72, y0 + pH);
+          ctx.lineTo(it.x + 72, y0 + pH);
+          ctx.quadraticCurveTo(it.x, y0 + pH, it.x, y0 + pH - 56);
+          ctx.lineTo(it.x, y0 + 24);
+          ctx.quadraticCurveTo(it.x, y0, it.x + 24, y0);
+          ctx.closePath();
+          ctx.fillStyle = baseColorHex;
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(it.x, y0, pW, pH);
+          ctx.clip();
+          if (it.img) ctx.drawImage(it.img, it.x, y0, pW, pH);
+
+          // Satin sheen
+          const sheen = ctx.createLinearGradient(it.x, 0, it.x + pW, 0);
+          sheen.addColorStop(0, 'rgba(15,23,42,0.16)');
+          sheen.addColorStop(0.12, 'rgba(255,255,255,0.14)');
+          sheen.addColorStop(0.32, 'rgba(255,255,255,0)');
+          sheen.addColorStop(0.68, 'rgba(255,255,255,0)');
+          sheen.addColorStop(0.88, 'rgba(255,255,255,0.13)');
+          sheen.addColorStop(1, 'rgba(15,23,42,0.18)');
+          ctx.fillStyle = sheen;
+          ctx.fillRect(it.x, y0, pW, pH);
+
+          // Subtle ziplock track line
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(it.x, y0 + pH * 0.165, pW, 10);
+          ctx.strokeStyle = 'rgba(15,23,42,0.22)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(it.x, y0 + pH * 0.165, pW, 10);
+          ctx.restore();
+        });
+
+        const link = document.createElement('a');
+        link.download = 'mockup-2d-standing-pouch-cookies.png';
+        link.href = exp.toDataURL('image/png');
+        link.click();
+      }
+
+      // ── EXPORT 3D PNG ──
+      function export3DPNG() {
+        renderer.render(scene, camera);
+        const srcCanvas = renderer.domElement;
+        const out = document.createElement('canvas');
+        out.width = srcCanvas.width;
+        out.height = srcCanvas.height;
+        const ctx = out.getContext('2d');
+        const bg = ctx.createRadialGradient(
+          out.width * 0.5, out.height * 0.35, out.width * 0.05,
+          out.width * 0.5, out.height * 0.5, out.width * 0.7
+        );
+        bg.addColorStop(0, '#cfd6de');
+        bg.addColorStop(1, '#9fa9b5');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(srcCanvas, 0, 0);
+
+        const link = document.createElement('a');
+        link.download = isOpen ? 'mockup-3d-cookies-7pcs-terpisah.png' : 'mockup-3d-standing-pouch-cookies.png';
+        link.href = out.toDataURL('image/png');
+        link.click();
+      }
+
+      // ── 3D VIDEO RECORDING (Android H.264 Baseline + even dims) ──
+      const btnRecord3d = document.getElementById('btn-record-3d');
+      const btnRecord3dDrawer = document.getElementById('btn-record-3d-drawer');
+      const recordDot = document.getElementById('record-dot');
+      const recordLabel = document.getElementById('record-label');
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+      let recordTimerId = null;
+      let recordStartMs = 0;
+      let recordRAF = null;
+
+      function formatElapsed(sec) {
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }
+
+      function pickSupportedMime() {
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+          { mime: 'video/mp4;codecs=avc1.42001E', ext: 'mp4' },
+          { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+          { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        if (typeof MediaRecorder === 'undefined') return null;
+        for (const c of candidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        }
+        return { mime: '', ext: 'webm' };
+      }
+
+      function updateRecordUI() {
+        if (isRecording) {
+          const t = formatElapsed(Math.floor((Date.now() - recordStartMs) / 1000));
+          recordLabel.textContent = 'Stop (' + t + ')';
+          btnRecord3dDrawer.textContent = 'Stop Rekaman (' + t + ')';
+          recordDot.className = 'w-2.5 h-2.5 rounded-full bg-white inline-block animate-pulse';
+        } else {
+          recordLabel.textContent = 'Rekam 3D';
+          btnRecord3dDrawer.textContent = 'Rekam Video 3D';
+          recordDot.className = 'w-2.5 h-2.5 rounded-full bg-white inline-block';
+        }
+      }
+
+      function toggleRecord3D() {
+        if (isRecording && mediaRecorder) {
+          mediaRecorder.stop();
+          return;
+        }
+        const chosen = pickSupportedMime();
+        if (!chosen) {
+          alert('Browser ini belum mendukung perekaman video otomatis.');
+          return;
+        }
+        const srcCanvas = renderer.domElement;
+        const recCanvas = document.createElement('canvas');
+        recCanvas.width = srcCanvas.width - (srcCanvas.width % 2);
+        recCanvas.height = srcCanvas.height - (srcCanvas.height % 2);
+        const rctx = recCanvas.getContext('2d');
+
+        function drawFrame() {
+          if (!isRecording) return;
+          const bg = rctx.createRadialGradient(
+            recCanvas.width * 0.5, recCanvas.height * 0.35, recCanvas.width * 0.05,
+            recCanvas.width * 0.5, recCanvas.height * 0.5, recCanvas.width * 0.7
+          );
+          bg.addColorStop(0, '#cfd6de');
+          bg.addColorStop(1, '#9fa9b5');
+          rctx.fillStyle = bg;
+          rctx.fillRect(0, 0, recCanvas.width, recCanvas.height);
+          rctx.drawImage(srcCanvas, 0, 0, recCanvas.width, recCanvas.height);
+          recordRAF = requestAnimationFrame(drawFrame);
+        }
+
+        recordedChunks = [];
+        const stream = recCanvas.captureStream(30);
+        const options = chosen.mime ? { mimeType: chosen.mime, videoBitsPerSecond: 2500000 } : undefined;
+        mediaRecorder = options ? new MediaRecorder(stream, options) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          isRecording = false;
+          if (recordTimerId) clearInterval(recordTimerId);
+          if (recordRAF) cancelAnimationFrame(recordRAF);
+          updateRecordUI();
+          const blob = new Blob(recordedChunks, { type: chosen.mime || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = 'mockup-3d-cookies.' + chosen.ext;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        };
+
+        isRecording = true;
+        recordStartMs = Date.now();
+        updateRecordUI();
+        drawFrame();
+        mediaRecorder.start(250);
+        recordTimerId = setInterval(updateRecordUI, 500);
+      }
+
+      // ── ORBIT, CLICK-TO-DISSECT & UI EVENTS ──
+      let isOpen = false;
+      let openProgress = 0;
+      let targetOpen = 0;
+      let autoRotate = false;
+
+      let yaw = -0.32;
+      let pitch = 0.14;
+      let distance = 7.4;
+      let targetYaw = yaw;
+      let targetPitch = pitch;
+
+      const raycaster = new THREE.Raycaster();
+      const pointerVec = new THREE.Vector2();
+      let isDragging = false;
+      let downX = 0;
+      let downY = 0;
+      let lastX = 0;
+      let lastY = 0;
+
+      function updateOpenUI() {
+        if (isOpen || targetOpen > 0.15) {
+          statusBadge.textContent = 'Terbuka (7 Cookies Terpisah)';
+          statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300';
+          toggleText.textContent = 'Tutup Pouch';
+          toggleIcon.innerHTML = '&#9724;';
+        } else {
+          statusBadge.textContent = 'Tertutup';
+          statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+          toggleText.textContent = 'Bedah Isi (7 Cookies)';
+          toggleIcon.innerHTML = '&#9723;';
+        }
+      }
+
+      function toggleOpenState() {
+        isOpen = !isOpen;
+        targetOpen = isOpen ? 1 : 0;
+        sliderCutaway.value = String(Math.round(targetOpen * 100));
+        if (isOpen) {
+          targetYaw = -0.14;
+          targetPitch = 0.12;
+          distance = Math.max(distance, 8.2);
+        } else {
+          distance = 7.4;
+        }
+        updateOpenUI();
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        autoRotate = false;
+        btnAutoRotate.classList.remove('bg-amber-800', 'text-white');
+        downX = lastX = e.clientX;
+        downY = lastY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        targetYaw -= dx * 0.008;
+        targetPitch = Math.max(-0.85, Math.min(0.85, targetPitch + dy * 0.008));
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && e.target === renderer.domElement) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerVec, camera);
+          if (raycaster.intersectObjects(productGroup.children, true).length > 0) {
+            toggleOpenState();
+          }
+        }
+      });
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        distance = Math.max(4.2, Math.min(11, distance + e.deltaY * 0.004));
+      }, { passive: false });
+
+      btnToggle.addEventListener('click', toggleOpenState);
+      sliderCutaway.addEventListener('input', (e) => {
+        targetOpen = Number(e.target.value) / 100;
+        isOpen = targetOpen > 0.5;
+        updateOpenUI();
+      });
+
+      btnFront.addEventListener('click', () => { autoRotate = false; targetYaw = 0; targetPitch = 0.06; });
+      btnBack.addEventListener('click', () => { autoRotate = false; targetYaw = Math.PI; targetPitch = 0.06; });
+      btnSide.addEventListener('click', () => { autoRotate = false; targetYaw = Math.PI / 2.2; targetPitch = 0.08; });
+      btnAutoRotate.addEventListener('click', () => {
+        autoRotate = !autoRotate;
+        btnAutoRotate.classList.toggle('bg-amber-800', autoRotate);
+        btnAutoRotate.classList.toggle('text-white', autoRotate);
+      });
+
+      // Tabs
+      function setTab(name) {
+        const on = 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-800 text-white transition';
+        const off = 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+        tabBtn3d.className = name === '3d' ? on : off;
+        tabBtn2d.className = name === '2d' ? on : off;
+        tabView2d.classList.toggle('hidden', name !== '2d');
+        bottomControls.classList.toggle('hidden', name !== '3d');
+        clickHint.classList.toggle('hidden', name !== '3d');
+      }
+      tabBtn3d.addEventListener('click', () => setTab('3d'));
+      tabBtn2d.addEventListener('click', () => setTab('2d'));
+
+      // Drawer & Uploads
+      btnEditDesign.addEventListener('click', () => designDrawer.classList.toggle('hidden'));
+      btnCloseDrawer.addEventListener('click', () => designDrawer.classList.add('hidden'));
+      inputBaseColor.addEventListener('input', (e) => { baseColorHex = e.target.value; refreshAllViews(); });
+      document.querySelectorAll('.preset-color').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          baseColorHex = btn.getAttribute('data-color');
+          inputBaseColor.value = baseColorHex;
+          refreshAllViews();
+        });
+      });
+      chkGuides.addEventListener('change', (e) => { showGuides = e.target.checked; refreshAllViews(); });
+      chkInner.addEventListener('change', (e) => { showInner = e.target.checked; refreshAllViews(); });
+      chk2dGuides.addEventListener('change', refreshAllViews);
+
+      function bindUpload(id, key) {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => { uploadedImages[key] = img; refreshAllViews(); };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindUpload('upload-front', 'front');
+      bindUpload('upload-back', 'back');
+
+      document.getElementById('btn-download-3d').addEventListener('click', export3DPNG);
+      document.getElementById('btn-download-3d-drawer').addEventListener('click', export3DPNG);
+      document.getElementById('btn-record-3d').addEventListener('click', toggleRecord3D);
+      document.getElementById('btn-record-3d-drawer').addEventListener('click', toggleRecord3D);
+      document.getElementById('btn-download-2d').addEventListener('click', export2DPNG);
+      document.getElementById('btn-export-2d-tab').addEventListener('click', export2DPNG);
+      document.getElementById('btn-reset-plain').addEventListener('click', () => {
+        uploadedImages.front = null;
+        uploadedImages.back = null;
+        document.getElementById('upload-front').value = '';
+        document.getElementById('upload-back').value = '';
+        baseColorHex = '#e9dfc9';
+        inputBaseColor.value = baseColorHex;
+        refreshAllViews();
+      });
+
+      // Editable Spec Modal
+      const defaultSpec = {
+        dim: 'Standing Pouch Ziplock 14 × 22 × 8 cm (bottom gusset 8 cm, header & ziplock ±4 cm dari atas). Isi: 7 cookies × 16 g = berat bersih 112 g.',
+        mat: 'Multilapis PET/VMPET/LLDPE (atau Kraft/Alufo/LLDPE) + ziplock resealable food grade, kode daur ulang 7 OTHER, kedap udara & cahaya.',
+        prod: 'Cookies bundar (diameter ±5,8 cm, tebal ±1,1 cm), berat 16 g/keping, total 7 keping per pouch (112 g).'
+      };
+      const SPEC_KEY = 'standing_pouch_cookies_7x16g_spec';
+      function loadSpec() {
+        try { return Object.assign({}, defaultSpec, JSON.parse(localStorage.getItem(SPEC_KEY) || '{}')); }
+        catch { return Object.assign({}, defaultSpec); }
+      }
+      function fillSpec(d) {
+        document.getElementById('spec-dim').value = d.dim;
+        document.getElementById('spec-mat').value = d.mat;
+        document.getElementById('spec-prod').value = d.prod;
+      }
+      btnInfo.addEventListener('click', () => {
+        fillSpec(loadSpec());
+        specModal.classList.remove('hidden');
+        specModal.classList.add('flex');
+      });
+      btnCloseSpec.addEventListener('click', () => {
+        specModal.classList.add('hidden');
+        specModal.classList.remove('flex');
+      });
+      document.getElementById('btn-save-spec').addEventListener('click', () => {
+        localStorage.setItem(SPEC_KEY, JSON.stringify({
+          dim: document.getElementById('spec-dim').value,
+          mat: document.getElementById('spec-mat').value,
+          prod: document.getElementById('spec-prod').value
+        }));
+        const msg = document.getElementById('spec-saved-msg');
+        msg.classList.remove('hidden');
+        setTimeout(() => msg.classList.add('hidden'), 1500);
+      });
+      document.getElementById('btn-reset-spec').addEventListener('click', () => {
+        localStorage.removeItem(SPEC_KEY);
+        fillSpec(defaultSpec);
+      });
+
+      // Render Loop
+      function animate() {
+        requestAnimationFrame(animate);
+        if (autoRotate) targetYaw += 0.006;
+
+        yaw += (targetYaw - yaw) * 0.1;
+        pitch += (targetPitch - pitch) * 0.1;
+        openProgress += (targetOpen - openProgress) * 0.09;
+
+        // Dissect standing pouch: shift pouch left, fade front film to reveal silver metallized lining, fan out all 7 cookies cleanly on right!
+        pouchGroup.position.x = -openProgress * 1.45;
+        const frontOpacity = Math.max(0.16, 1.0 - openProgress * 0.84);
+        outerFrontMat.opacity = frontOpacity;
+        innerFrontFoilMat.opacity = frontOpacity;
+        frontShellGroup.position.z = openProgress * 0.28;
+
+        for (let i = 0; i < cookieMeshes.length; i++) {
+          const m = cookieMeshes[i];
+          const a = cookiePositions[i];
+          const b = cookieExploded[i];
+          m.position.x = a.x + (b.x - a.x) * openProgress;
+          m.position.y = a.y + (b.y - a.y) * openProgress;
+          m.position.z = a.z + (b.z - a.z) * openProgress;
+          m.rotation.x = a.rx + (b.rx - a.rx) * openProgress;
+          m.rotation.y = a.ry + (b.ry - a.ry) * openProgress;
+          m.rotation.z = a.rz + (b.rz - a.rz) * openProgress;
+        }
+
+        camera.position.x = Math.sin(yaw) * Math.cos(pitch) * distance;
+        camera.position.y = Math.sin(pitch) * distance;
+        camera.position.z = Math.cos(yaw) * Math.cos(pitch) * distance;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      refreshAllViews();
+      animate();
+    })();
+  </script>
+</body>
+</html>
